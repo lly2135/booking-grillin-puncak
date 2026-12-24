@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reservasi Sewa Grill - Grillin Puncak</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+  @utility field { width:100%; margin-top:.35rem; border:1px solid #e7d5c0; border-radius:.75rem; padding:.75rem; background:white; font-size:1rem; }
+  @utility card { background:#fff7ea; border-radius:1.25rem; padding:1.25rem; }
+</style>
+</head>
+<body class="bg-[#6b1204] text-neutral-900 font-sans">
+<main class="max-w-md mx-auto p-4 space-y-4">
+
+  <header class="text-center text-white py-6">
+    <h1 class="text-3xl font-extrabold">GRILLIN PUNCAK</h1>
+    <p class="text-sm mt-1 text-orange-100">Reservasi Sewa Grill</p>
+    <a href="#form" class="inline-block mt-4 bg-orange-500 rounded-full px-6 py-3 font-bold">Pesan Sekarang</a>
+  </header>
+
+  <section class="card">
+    <h2 class="text-lg font-bold mb-3">Syarat &amp; Ketentuan Sewa</h2>
+    <ul class="list-disc pl-5 space-y-2 text-sm">
+      <li>Pesan maksimal H-2.</li>
+      <li>Jika pengembalian barang lebih dari 1×24 jam, wajib memberikan jaminan kartu identitas (KTP / SIM / Kartu Pelajar).</li>
+      <li>DP 25% atau 50% untuk konfirmasi booking.</li>
+      <li>Pelunasan dilakukan saat pengambilan atau pengantaran.</li>
+      <li>DP yang sudah masuk <b>tidak bisa dikembalikan (hangus)</b> jika pesanan dibatalkan.</li>
+      <li>Alat rusak atau hilang wajib mengganti biaya perbaikan / alat baru.</li>
+      <li>Layanan pengantaran dan penjemputan disesuaikan dengan jarak dan lokasi pelanggan.</li>
+      <li>Seluruh biaya pengantaran dan penjemputan barang sepenuhnya ditanggung oleh pelanggan.</li>
+      <li>Pengantaran dapat menggunakan jasa kurir online seperti GoSend, GrabExpress, Lalamove, Shopee, dan layanan sejenisnya. Biaya pengiriman mengikuti tarif yang berlaku.</li>
+      <li>Pengantaran juga dapat dilakukan langsung oleh pihak Grillin Puncak dengan biaya yang disesuaikan berdasarkan jarak dan lokasi pelanggan.</li>
+      <li>Pelanggan disarankan untuk melakukan pemesanan jasa kurir secara mandiri. Namun, apabila mengalami kesulitan, pihak Grillin Puncak dapat membantu proses pemesanan.</li>
+      <li>Untuk pengambilan barang di toko, alamat akan diinformasikan melalui WhatsApp setelah pemesanan dikonfirmasi.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2 class="text-lg font-bold mb-3">Pricelist</h2>
+    <div class="grid grid-cols-2 gap-2 mb-3">
+      <button type="button" data-tab="reguler" class="rounded-xl py-2 text-sm font-bold">Reguler</button>
+      <button type="button" data-tab="tahunbaru" class="rounded-xl py-2 text-sm font-bold">🎉 Tahun Baru</button>
+    </div>
+    <div id="fotoPrice" class="space-y-3"></div>
+    <p class="text-xs text-center mt-2 text-neutral-500">Ketuk gambar untuk memperbesar</p>
+  </section>
+
+  <form id="form" class="card space-y-4">
+    <h2 class="text-lg font-bold">Form Reservasi</h2>
+    <p class="text-xs text-neutral-600"><span class="text-red-600">*</span> wajib diisi</p>
+    <label class="block text-sm font-semibold">Nama Pemesan <span class="text-red-600">*</span><input name="nama" required class="field"></label>
+    <label class="block text-sm font-semibold">No. HP <span class="text-red-600">*</span><input name="hp" type="tel" inputmode="numeric" pattern="[0-9+ \-]{9,16}" required placeholder="08xxxxxxxxxx" class="field"></label>
+    <label class="block text-sm font-semibold">Tanggal Sewa <span class="text-red-600">*</span><input name="tanggal" type="date" required class="field"></label>
+    <label class="block text-sm font-semibold">Jam Pengambilan <span class="text-red-600">*</span><input name="jam" type="time" required class="field"></label>
+    <label class="block text-sm font-semibold">Metode <span class="text-red-600">*</span>
+      <select name="metode" required class="field">
+        <option value="">Pilih metode</option>
+        <option>COD</option>
+        <option value="Diantar">Diantar (kurir online / Grillin Puncak)</option>
+        <option>Ambil di toko</option>
+      </select>
+    </label>
+    <div>
+      <p class="text-sm font-semibold">Pilihan Paket <span class="text-red-600">*</span></p>
+      <p id="noteTB" class="text-xs font-bold text-red-700" hidden>🎉 Harga khusus 31 Des – 1 Jan</p>
+      <div class="grid grid-cols-2 gap-1 bg-orange-100 rounded-xl p-1 mt-2 text-sm font-bold text-center">
+        <label class="rounded-lg py-2 has-checked:bg-orange-600 has-checked:text-white"><input type="radio" name="alat" value="ya" checked class="sr-only">Dengan alat</label>
+        <label class="rounded-lg py-2 has-checked:bg-orange-600 has-checked:text-white"><input type="radio" name="alat" value="tidak" class="sr-only">Tanpa alat</label>
+      </div>
+      <div id="daftarPaket" class="mt-2 space-y-2"></div>
+    </div>
+    <label id="boxPanci" class="field flex gap-2 text-sm" hidden><input type="checkbox" name="panci">Tambah panci shabu +Rp20.000</label>
+    <fieldset class="text-sm">
+      <legend class="font-semibold">Tambahan (boleh dikosongkan)</legend>
+      <div id="tambahan" class="mt-1 space-y-2"></div>
+    </fieldset>
+    <p id="info" class="text-xs bg-orange-100 rounded-lg p-3" hidden></p>
+    <label id="boxAlamat" class="block text-sm font-semibold" hidden>Alamat / Lokasi Pengantaran <span class="text-red-600">*</span><textarea name="alamat" rows="3" placeholder="Nama villa, nomor/blok villa, alamat dan patokan" class="field"></textarea></label>
+    <fieldset class="text-sm font-semibold">
+      <legend>Pembayaran DP <span class="text-red-600">*</span></legend>
+      <div class="grid grid-cols-2 gap-2 mt-1">
+        <label class="field flex gap-2"><input type="radio" name="dp" value="25" checked>DP 25%</label>
+        <label class="field flex gap-2"><input type="radio" name="dp" value="50">DP 50%</label>
+      </div>
+    </fieldset>
+    <div id="hitung" class="bg-white border border-orange-200 rounded-xl p-4 text-sm space-y-1" aria-live="polite"></div>
+    <label class="flex gap-2 text-sm"><input type="checkbox" required class="mt-1">Saya sudah membaca dan setuju dengan syarat &amp; ketentuan. <span class="text-red-600">*</span></label>
+    <button class="w-full bg-green-600 text-white font-bold rounded-full py-4">Kirim via WhatsApp</button>
+  </form>
+
+  <footer class="text-center text-orange-100 text-xs py-4">WhatsApp 0858 6304 3455 · Instagram @grillin.puncak</footer>
+</main>
+
+<script>
+const WA = "6285863043455";
+// Alat yang didapat (sesuai poster)
+const ALAT = {
+  couple: "Kompor + 1 gas portable, pan grill, sumpit 2 set, 1 capitan, 1 olesan",
+  bestie: "Kompor + 1 gas portable, pan grill, sumpit 5 set, 1 capitan, 1 olesan",
+  party: "Kompor + 1 gas portable, pan grill, sumpit 10 set, 1 capitan, 2 olesan",
+  duo: "Kompor + 1 gas portable, pan shabu grill, 3 sumpit, 3 sendok, 3 mangkuk, centong, kuas, capitan",
+  family: "Kompor + 1 gas portable, pan shabu grill, 6 sumpit, 6 sendok, 6 mangkuk, centong, kuas, capitan",
+  big: "Kompor + 1 gas portable, pan grill, panci suki/shabu, 10 sumpit, 10 sendok, 10 mangkuk, centong, kuas, capitan",
+  suki2: "Kompor + 1 gas portable, panci, centong, sendok, mangkuk",
+  suki5: "Kompor + 1 gas portable, panci, centong, sendok, mangkuk"
+};
+// [id, nama, kategori, orang, alat, tanpa, alatTahunBaru, tanpaTahunBaru, isi]
+const PAKET = [
+  ["couple","Couple Set","Grill","2 orang",129,99,134,104,"Beef 150gr, chicken 125gr, mix chikuwa, enoki + selada, bombay, margarin, saus"],
+  ["bestie","Bestie Set","Grill","4–5 orang",189,159,199,169,"Beef 500gr, chicken 150gr, sosis, bakso + chikuwa, enoki + selada, bombay, margarin, saos"],
+  ["bestie6","Bestie Set 6 Orang","Grill","6 orang",259,229],
+  ["party","Party Set","Grill","9–10 orang",429,399,449,419,"Daging 750gr, chicken 500gr, sosis, bakso + chikuwa, enoki, selada, bombay, margarin, saos"],
+  ["gathering","Gathering Set","Grill","",599,569],
+  ["duo","Duo Set","Grill & Suki","2–3 orang",169,129,179,144,"Beef 150gr, chicken 125gr, sosis, mix suki 125gr, sayur + mie, selada + enoki, bombay, margarin, kuah tomyam 750ml, sambal"],
+  ["family","Family Set","Grill & Suki","5–6 orang",279,239,294,259,"Beef 500gr, chicken 125gr, sosis, mix suki 250gr, sayur + mie, selada + enoki, bombay, margarin, kuah tomyam 1L, sambal"],
+  ["big","Big Family Set","Grill & Suki","9–10 orang",549,479,569,504,"Beef 750gr, chicken 500gr, sosis, mix suki 500gr, sayur + mie, selada + enoki, bombay, margarin, kuah tomyam 2,5L, sambal"],
+  ["suki2","Suki Berdua","Suki Tomyam","2 orang",129,99,139,109,"Mix suki 250gr, beef 100gr, enoki, sayur, mie + selada + bombay, kuah tomyam 750ml, sambal"],
+  ["suki5","Suki Berlima","Suki Tomyam","4–5 orang",189,159,209,179,"Mix suki 600gr, beef 150gr, enoki, sayur, mie + selada + bombay, kuah tomyam 1,5L, sambal"]
+];
+const TAMBAHAN = [["Beef Slice 250gr (marinasi)",50000],["Chicken Slice 250gr (marinasi)",35000],["Mix Bakso Chikuwa Sosis",30000],["Mix Suki",25000],["Nasi (1 porsi)",5000],["Sambal Cabe Cocol",5000],["Jamur Enoki",4000],["Mentega 1 cup",3000]];
+const FOTO = {
+  reguler: ["img/pricelist-1.jpg", "img/pricelist-2.jpg", "img/pricelist-3.jpg"],
+  tahunbaru: ["img/pricelist-tahunbaru.jpg"]
+};
+// Tanggal yang memakai harga tahun baru (bulan-tanggal)
+const HARI_TAHUN_BARU = ["12-31", "01-01"];
+
+const form = document.getElementById("form");
+const f = form.elements;
+const rp = n => "Rp" + n.toLocaleString("id-ID");
+let jenis = "";
+
+function tampilPrice(j) {
+  fotoPrice.innerHTML = FOTO[j].map((src, i) => `<a href="${src}" target="_blank" class="block"><img src="${src}" alt="Pricelist ${i + 1}" class="w-full rounded-xl"></a>`).join("");
+  document.querySelectorAll("[data-tab]").forEach(b => {
+    const aktif = b.dataset.tab === j;
+    b.classList.toggle("bg-orange-600", aktif);
+    b.classList.toggle("text-white", aktif);
+    b.classList.toggle("bg-orange-100", !aktif);
+  });
+}
+const harga = (p, j) => p[(j === "tahunbaru" ? 6 : 4) + (f.alat.value === "ya" ? 0 : 1)] * 1000;
+function isiPaket(j) {
+  if (j + f.alat.value === jenis) return;
+  jenis = j + f.alat.value;
+  const pilih = daftarPaket.querySelector(":checked")?.value;
+  const ada = PAKET.filter(p => j === "reguler" || p[6]);
+  daftarPaket.innerHTML = [...new Set(ada.map(p => p[2]))].map(k =>
+    `<p class="font-bold text-sm text-red-800 pt-2">${k}</p>` +
+    ada.filter(p => p[2] === k).map(p => `
+    <div class="bg-white rounded-xl border-2 border-orange-100 p-3 has-checked:border-orange-600 has-checked:bg-orange-50">
+      <label class="flex items-center gap-3">
+        <input type="radio" name="paket" value="${p[0]}" required ${p[0] === pilih ? "checked" : ""} class="size-5 accent-orange-600">
+        <span class="flex-1"><b class="block">${p[1]}</b><span class="text-xs text-neutral-500">${p[3]}</span></span>
+        <b class="text-red-700">${rp(harga(p, j))}</b>
+      </label>
+      ${p[8] ? `<details class="text-xs mt-1 pl-8"><summary class="text-orange-700">Lihat isi paket</summary><p class="mt-1"><b>Bahan:</b> ${p[8]}</p><p class="mt-1"><b>Alat:</b> ${f.alat.value === "ya" ? ALAT[p[0]] : "tidak termasuk (tanpa alat)"}</p></details>` : ""}
+    </div>`).join("")).join("");
+  noteTB.hidden = j !== "tahunbaru";
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tampilPrice(b.dataset.tab));
+
+tambahan.innerHTML = TAMBAHAN.map(([n, h], i) => `<label class="field flex items-center justify-between gap-2"><span>${n}<br><b>${rp(h)}</b></span><input name="add${i}" type="number" inputmode="numeric" min="0" max="20" value="0" aria-label="Jumlah ${n}" class="w-16 border rounded-lg p-2 text-center"></label>`).join("");
+
+function rincian() {
+  const id = daftarPaket.querySelector(":checked")?.value;
+  const p = PAKET.find(x => x[0] === id);
+  if (!p) return null;
+  const tb = HARI_TAHUN_BARU.includes(f.tanggal.value.slice(5));
+  const extra = TAMBAHAN.map(([n, h], i) => [n, h, Math.max(0, parseInt(f["add" + i].value) || 0)]).filter(x => x[2]);
+  if (id === "family" && !tb && f.panci.checked) extra.unshift(["Panci shabu", 20000, 1]);
+  const paket = [p[1] + (f.alat.value === "ya" ? " (dengan alat)" : " (tanpa alat)"), harga(p, tb ? "tahunbaru" : "reguler")];
+  const total = paket[1] + extra.reduce((a, [, h, q]) => a + h * q, 0);
+  const dp = total * f.dp.value / 100;
+  return { paket, extra, total, dp, sisa: total - dp };
+}
+
+// Minimal pesan H-2
+const min = new Date();
+min.setDate(min.getDate() + 2);
+f.tanggal.min = new Date(min - min.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+function perbarui() {
+  const baru = HARI_TAHUN_BARU.includes(f.tanggal.value.slice(5));
+  if ((baru ? "tahunbaru" : "reguler") !== jenis) tampilPrice(baru ? "tahunbaru" : "reguler");
+  isiPaket(baru ? "tahunbaru" : "reguler");
+
+  const m = f.metode.value;
+  const ambil = m === "Ambil di toko";
+  boxAlamat.hidden = !m;
+  f.alamat.required = !!m;
+  if (ambil) f.alamat.value = "Ambil di toko";
+  else if (f.alamat.readOnly) f.alamat.value = "";
+  f.alamat.readOnly = ambil;
+  info.hidden = !m;
+  info.textContent = m === "Diantar"
+    ? "Bisa pakai kurir online atau diantar Grillin Puncak, sesuai jarak. Biaya antar-jemput ditanggung pelanggan."
+    : m === "COD" ? "Isi lokasi COD. Admin akan mengonfirmasi lewat WhatsApp."
+    : "Alamat toko kami kirim lewat WhatsApp setelah pesanan dikonfirmasi.";
+
+  boxPanci.hidden = baru || daftarPaket.querySelector(":checked")?.value !== "family";
+  const r = rincian();
+  const baris = (a, b, c = "") => `<p class="flex justify-between gap-3 ${c}"><span>${a}</span><span>${b}</span></p>`;
+  hitung.innerHTML = !r ? "Pilih paket untuk melihat total harga." :
+    baris(r.paket[0], rp(r.paket[1])) +
+    r.extra.map(([n, h, q]) => baris(`${n} × ${q}`, rp(h * q))).join("") +
+    baris("Total", rp(r.total), "font-bold border-t pt-2") +
+    baris(`DP ${f.dp.value}%`, rp(r.dp), "font-bold text-red-700 text-base") +
+    baris("Sisa pelunasan", rp(r.sisa));
+}
+form.oninput = perbarui;
+perbarui();
+
+form.onsubmit = e => {
+  e.preventDefault();
+  const r = rincian();
+  const extra = r.extra.map(([n, , q]) => `${n} x${q}`).join(", ") || "-";
+  const teks = `Halo Grillin Puncak, saya mau reservasi.
+Nama: ${f.nama.value}
+No HP: ${f.hp.value}
+Tanggal sewa: ${f.tanggal.value.split("-").reverse().join("/")}
+Jam pengambilan: ${f.jam.value}
+Paket: ${r.paket[0]} (${rp(r.paket[1])})
+Tambahan: ${extra}
+Total: ${rp(r.total)}
+DP ${f.dp.value}%: ${rp(r.dp)}
+Sisa pelunasan: ${rp(r.sisa)}
+(Belum termasuk biaya antar-jemput)
+Metode: ${f.metode.value}
+Alamat: ${f.alamat.value}`;
+  location.href = `https://wa.me/${WA}?text=${encodeURIComponent(teks)}`;
+};
+</script>
+</body>
+</html>
