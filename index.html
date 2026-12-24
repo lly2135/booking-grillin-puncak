@@ -22,7 +22,7 @@
   <section class="card">
     <h2 class="text-lg font-bold mb-3">Syarat &amp; Ketentuan Sewa</h2>
     <ul class="list-disc pl-5 space-y-2 text-sm">
-      <li>Pesan maksimal H-2.</li>
+      <li>Pemesanan disarankan maksimal H-2.</li>
       <li>Jika pengembalian barang lebih dari 1×24 jam, wajib memberikan jaminan kartu identitas (KTP / SIM / Kartu Pelajar).</li>
       <li>DP 25% atau 50% untuk konfirmasi booking.</li>
       <li>Pelunasan dilakukan saat pengambilan atau pengantaran.</li>
@@ -74,8 +74,9 @@
     <label id="boxPanci" class="field flex gap-2 text-sm" hidden><input type="checkbox" name="panci">Tambah panci shabu +Rp20.000</label>
     <fieldset class="text-sm">
       <legend class="font-semibold">Tambahan (boleh dikosongkan)</legend>
-      <div id="tambahan" class="mt-1 space-y-2"></div>
+      <div id="tambahan" class="mt-2 space-y-2"></div>
     </fieldset>
+    <label class="block text-sm font-semibold">Catatan (opsional)<textarea name="catatan" rows="2" placeholder="Contoh: ganti enoki jadi sosis, tidak pakai bombay, dll." class="field font-normal"></textarea></label>
     <p id="info" class="text-xs bg-orange-100 rounded-lg p-3" hidden></p>
     <label id="boxAlamat" class="block text-sm font-semibold" hidden>Alamat / Lokasi Pengantaran <span class="text-red-600">*</span><textarea name="alamat" rows="3" placeholder="Nama villa, nomor/blok villa, alamat dan patokan" class="field"></textarea></label>
     <fieldset class="text-sm font-semibold">
@@ -131,6 +132,8 @@ const form = document.getElementById("form");
 const f = form.elements;
 const rp = n => "Rp" + n.toLocaleString("id-ID");
 let jenis = "";
+const jumlah = {}; // id paket -> banyaknya
+const jumlahAdd = {}; // index tambahan -> banyaknya
 
 function tampilPrice(j) {
   fotoPrice.innerHTML = FOTO[j].map((src, i) => `<a href="${src}" target="_blank" class="block"><img src="${src}" alt="Pricelist ${i + 1}" class="w-full rounded-xl"></a>`).join("");
@@ -145,41 +148,57 @@ const harga = (p, j) => p[(j === "tahunbaru" ? 6 : 4) + (f.alat.value === "ya" ?
 function isiPaket(j) {
   if (j + f.alat.value === jenis) return;
   jenis = j + f.alat.value;
-  const pilih = daftarPaket.querySelector(":checked")?.value;
   const ada = PAKET.filter(p => j === "reguler" || p[6]);
   daftarPaket.innerHTML = [...new Set(ada.map(p => p[2]))].map(k =>
     `<p class="font-bold text-sm text-red-800 pt-2">${k}</p>` +
     ada.filter(p => p[2] === k).map(p => `
     <div class="bg-white rounded-xl border-2 border-orange-100 p-3 has-checked:border-orange-600 has-checked:bg-orange-50">
       <label class="flex items-center gap-3">
-        <input type="radio" name="paket" value="${p[0]}" required ${p[0] === pilih ? "checked" : ""} class="size-5 accent-orange-600">
+        <input type="checkbox" name="paket" value="${p[0]}" class="size-5 accent-orange-600">
         <span class="flex-1"><b class="block">${p[1]}</b><span class="text-xs text-neutral-500">${p[3]}</span></span>
         <b class="text-red-700">${rp(harga(p, j))}</b>
       </label>
+      <div data-box="${p[0]}" class="flex items-center justify-end gap-2 mt-2 text-sm" hidden>
+        <span>Jumlah paket</span>
+        <button type="button" data-id="${p[0]}" data-step="-1" aria-label="Kurangi" class="size-9 rounded-lg bg-orange-100 font-bold">−</button>
+        <input data-qty="${p[0]}" type="number" inputmode="numeric" min="1" max="100" aria-label="Jumlah ${p[1]}" class="w-14 border rounded-lg py-1.5 text-center">
+        <button type="button" data-id="${p[0]}" data-step="1" aria-label="Tambah" class="size-9 rounded-lg bg-orange-600 text-white font-bold">+</button>
+      </div>
       ${p[8] ? `<details class="text-xs mt-1 pl-8"><summary class="text-orange-700">Lihat isi paket</summary><p class="mt-1"><b>Bahan:</b> ${p[8]}</p><p class="mt-1"><b>Alat:</b> ${f.alat.value === "ya" ? ALAT[p[0]] : "tidak termasuk (tanpa alat)"}</p></details>` : ""}
     </div>`).join("")).join("");
+  Object.keys(jumlah).forEach(id => { if (!ada.some(p => p[0] === id)) delete jumlah[id]; });
   noteTB.hidden = j !== "tahunbaru";
 }
 document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tampilPrice(b.dataset.tab));
 
-tambahan.innerHTML = TAMBAHAN.map(([n, h], i) => `<label class="field flex items-center justify-between gap-2"><span>${n}<br><b>${rp(h)}</b></span><input name="add${i}" type="number" inputmode="numeric" min="0" max="20" value="0" aria-label="Jumlah ${n}" class="w-16 border rounded-lg p-2 text-center"></label>`).join("");
+tambahan.innerHTML = TAMBAHAN.map(([n, h], i) => `
+  <div class="bg-white rounded-xl border-2 border-orange-100 p-3 has-checked:border-orange-600 has-checked:bg-orange-50">
+    <label class="flex items-center gap-3">
+      <input type="checkbox" name="add" value="${i}" class="size-5 accent-orange-600">
+      <span class="flex-1"><b class="block">${n}</b></span>
+      <b class="text-red-700">${rp(h)}</b>
+    </label>
+    <div data-addbox="${i}" class="flex items-center justify-end gap-2 mt-2 text-sm" hidden>
+      <span>Jumlah</span>
+      <button type="button" data-addid="${i}" data-step="-1" aria-label="Kurangi" class="size-9 rounded-lg bg-orange-100 font-bold">−</button>
+      <input data-addqty="${i}" type="number" inputmode="numeric" min="1" max="20" aria-label="Jumlah ${n}" class="w-14 border rounded-lg py-1.5 text-center">
+      <button type="button" data-addid="${i}" data-step="1" aria-label="Tambah" class="size-9 rounded-lg bg-orange-600 text-white font-bold">+</button>
+    </div>
+  </div>`).join("");
 
 function rincian() {
-  const id = daftarPaket.querySelector(":checked")?.value;
-  const p = PAKET.find(x => x[0] === id);
-  if (!p) return null;
   const tb = HARI_TAHUN_BARU.includes(f.tanggal.value.slice(5));
-  const extra = TAMBAHAN.map(([n, h], i) => [n, h, Math.max(0, parseInt(f["add" + i].value) || 0)]).filter(x => x[2]);
-  if (id === "family" && !tb && f.panci.checked) extra.unshift(["Panci shabu", 20000, 1]);
-  const paket = [p[1] + (f.alat.value === "ya" ? " (dengan alat)" : " (tanpa alat)"), harga(p, tb ? "tahunbaru" : "reguler")];
-  const total = paket[1] + extra.reduce((a, [, h, q]) => a + h * q, 0);
+  const paket = PAKET.filter(p => jumlah[p[0]] > 0).map(p => [p[1], harga(p, tb ? "tahunbaru" : "reguler"), jumlah[p[0]]]);
+  if (!paket.length) return null;
+  const extra = TAMBAHAN.map(([n, h], i) => [n, h, jumlahAdd[i] || 0]).filter(x => x[2] > 0);
+  if (jumlah.family > 0 && !tb && f.panci.checked) extra.unshift(["Panci shabu", 20000, jumlah.family]);
+  const total = [...paket, ...extra].reduce((a, [, h, q]) => a + h * q, 0);
   const dp = total * f.dp.value / 100;
   return { paket, extra, total, dp, sisa: total - dp };
 }
 
-// Minimal pesan H-2
+// Tanggal paling awal: hari ini
 const min = new Date();
-min.setDate(min.getDate() + 2);
 f.tanggal.min = new Date(min - min.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 function perbarui() {
@@ -200,37 +219,97 @@ function perbarui() {
     : m === "COD" ? "Isi lokasi COD. Admin akan mengonfirmasi lewat WhatsApp."
     : "Alamat toko kami kirim lewat WhatsApp setelah pesanan dikonfirmasi.";
 
-  boxPanci.hidden = baru || daftarPaket.querySelector(":checked")?.value !== "family";
+  daftarPaket.querySelectorAll("[name=paket]").forEach(c => {
+    const n = jumlah[c.value];
+    c.checked = n !== undefined;
+    const box = daftarPaket.querySelector(`[data-box="${c.value}"]`);
+    box.hidden = !c.checked;
+    const q = box.querySelector("input");
+    q.disabled = !c.checked;
+    q.required = c.checked;
+    if (document.activeElement !== q) q.value = n || 1;
+  });
+  daftarPaket.querySelector("[name=paket]").setCustomValidity(Object.keys(jumlah).length ? "" : "Pilih minimal satu paket");
+
+  tambahan.querySelectorAll("[name=add]").forEach(c => {
+    const n = jumlahAdd[c.value];
+    c.checked = n !== undefined;
+    const box = tambahan.querySelector(`[data-addbox="${c.value}"]`);
+    box.hidden = !c.checked;
+    const q = box.querySelector("input");
+    q.disabled = !c.checked;
+    q.required = c.checked;
+    if (document.activeElement !== q) q.value = n || 1;
+  });
+
+  boxPanci.hidden = baru || !jumlah.family;
   const r = rincian();
   const baris = (a, b, c = "") => `<p class="flex justify-between gap-3 ${c}"><span>${a}</span><span>${b}</span></p>`;
   hitung.innerHTML = !r ? "Pilih paket untuk melihat total harga." :
-    baris(r.paket[0], rp(r.paket[1])) +
-    r.extra.map(([n, h, q]) => baris(`${n} × ${q}`, rp(h * q))).join("") +
+    [...r.paket, ...r.extra].map(([n, h, q]) => baris(`${n} × ${q}`, rp(h * q))).join("") +
     baris("Total", rp(r.total), "font-bold border-t pt-2") +
     baris(`DP ${f.dp.value}%`, rp(r.dp), "font-bold text-red-700 text-base") +
     baris("Sisa pelunasan", rp(r.sisa));
 }
-form.oninput = perbarui;
+form.oninput = e => {
+  const t = e.target;
+  if (t.name === "paket") t.checked ? jumlah[t.value] = 1 : delete jumlah[t.value];
+  if (t.dataset.qty) jumlah[t.dataset.qty] = Math.min(100, Math.max(0, parseInt(t.value) || 0));
+  if (t.name === "add") t.checked ? jumlahAdd[t.value] = 1 : delete jumlahAdd[t.value];
+  if (t.dataset.addqty) jumlahAdd[t.dataset.addqty] = Math.min(20, Math.max(0, parseInt(t.value) || 0));
+  perbarui();
+};
+daftarPaket.onclick = e => {
+  const b = e.target.closest("[data-step]");
+  if (!b) return;
+  const n = (jumlah[b.dataset.id] || 0) + Number(b.dataset.step);
+  if (n < 1) delete jumlah[b.dataset.id];
+  else jumlah[b.dataset.id] = Math.min(100, n);
+  perbarui();
+};
+tambahan.onclick = e => {
+  const b = e.target.closest("[data-step]");
+  if (!b) return;
+  const n = (jumlahAdd[b.dataset.addid] || 0) + Number(b.dataset.step);
+  if (n < 1) delete jumlahAdd[b.dataset.addid];
+  else jumlahAdd[b.dataset.addid] = Math.min(20, n);
+  perbarui();
+};
 perbarui();
 
 form.onsubmit = e => {
   e.preventDefault();
   const r = rincian();
-  const extra = r.extra.map(([n, , q]) => `${n} x${q}`).join(", ") || "-";
-  const teks = `Halo Grillin Puncak, saya mau reservasi.
-Nama: ${f.nama.value}
-No HP: ${f.hp.value}
-Tanggal sewa: ${f.tanggal.value.split("-").reverse().join("/")}
-Jam pengambilan: ${f.jam.value}
-Paket: ${r.paket[0]} (${rp(r.paket[1])})
-Tambahan: ${extra}
-Total: ${rp(r.total)}
-DP ${f.dp.value}%: ${rp(r.dp)}
-Sisa pelunasan: ${rp(r.sisa)}
-(Belum termasuk biaya antar-jemput)
-Metode: ${f.metode.value}
-Alamat: ${f.alamat.value}`;
-  location.href = `https://wa.me/${WA}?text=${encodeURIComponent(teks)}`;
+  const extra = r.extra.map(([n, h, q]) => `\n- ${n} x${q} = ${rp(h * q)}`).join("") || " -";
+  const paket = r.paket.map(([n, h, q]) => `\n- ${n} x${q} (@${rp(h)}) = ${rp(h * q)}`).join("");
+  const catatan = f.catatan.value.trim() || "-";
+  const m = f.metode.value;
+  const teks = `Halo Grillin Puncak! 👋
+Saya ingin melakukan reservasi sewa alat dan paket grill.
+
+📋 *DATA PEMESANAN*
+Nama Pemesan: ${f.nama.value}
+No. WhatsApp: ${f.hp.value}
+Tanggal Sewa: ${f.tanggal.value.split("-").reverse().join("/")}
+Jam Pengambilan: ${f.jam.value} WIB
+
+🍖 *DETAIL PESANAN*
+Pilihan: ${f.alat.value === "ya" ? "Dengan Alat" : "Tanpa Alat"}
+Paket:${paket}
+Tambahan:${extra}
+Catatan: ${catatan}
+*Total Pesanan: ${rp(r.total)}*
+
+💳 *PEMBAYARAN*
+DP (${f.dp.value}%): ${rp(r.dp)}
+Sisa Pelunasan: ${rp(r.sisa)}
+
+🛵 *PENGAMBILAN / PENGANTARAN*
+Metode: ${m}
+Alamat Pengantaran: ${m === "Ambil di toko" ? "-" : f.alamat.value}${m === "Diantar" ? "\n_Total belum termasuk biaya antar-jemput._" : ""}
+
+Terima kasih! 🙏`;
+  location.href = `https://api.whatsapp.com/send?phone=${WA}&text=${encodeURIComponent(teks)}`;
 };
 </script>
 </body>
